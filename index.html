@@ -1,0 +1,2470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Color Master — JJM Printing</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0d1b2a;
+    --navy2: #1a2d42;
+    --navy3: #243b55;
+    --blue: #1e6fbf;
+    --blue-bright: #2d9cff;
+    --blue-glow: rgba(45,156,255,0.18);
+    --cyan: #00d4ff;
+    --accent: #00e5ff;
+    --red: #ff3b3b;
+    --red-glow: rgba(255,59,59,0.25);
+    --amber: #f5a623;
+    --green: #22c55e;
+    --pink-row: #fce4ec;
+    --lavender-row: #ede7f6;
+    --white: #ffffff;
+    --off-white: #f0f4f8;
+    --text-primary: #e8f0fe;
+    --text-secondary: #94a9c4;
+    --text-muted: #5a7a99;
+    --border: rgba(45,156,255,0.2);
+    --border-bright: rgba(45,156,255,0.5);
+    --surface: rgba(13,27,42,0.95);
+    --surface2: rgba(26,45,66,0.9);
+    --surface3: rgba(36,59,85,0.7);
+    --glass: rgba(255,255,255,0.04);
+    --shadow: 0 4px 24px rgba(0,0,0,0.4);
+    --shadow-blue: 0 0 20px rgba(45,156,255,0.15);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--navy);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background grid pattern */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(45,156,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(45,156,255,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ─── SCREENS ─── */
+  .screen { display: none; min-height: 100vh; position: relative; z-index: 1; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* ─── TOPBAR ─── */
+  .topbar {
+    background: linear-gradient(135deg, var(--navy2) 0%, var(--navy3) 100%);
+    border-bottom: 1px solid var(--border-bright);
+    padding: 0 24px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+  }
+
+  .topbar-logo {
+    font-family: 'Chakra Petch', monospace;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-shadow: 0 0 20px var(--cyan);
+  }
+
+  .topbar-logo span {
+    color: var(--text-secondary);
+    font-size: 11px;
+    font-family: 'DM Sans', sans-serif;
+    letter-spacing: 1px;
+    font-weight: 400;
+    display: block;
+    margin-top: -2px;
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .topbar-user {
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  /* Blinking alert */
+  .alert-btn {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    border: 1px solid var(--red);
+    border-radius: 6px;
+    padding: 5px 10px;
+    cursor: pointer;
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    color: var(--red);
+    animation: alertBlink 1.2s ease-in-out infinite;
+  }
+  .alert-btn.visible { display: flex; }
+
+  @keyframes alertBlink {
+    0%, 100% { opacity: 1; box-shadow: 0 0 8px var(--red-glow); }
+    50% { opacity: 0.5; box-shadow: none; }
+  }
+
+  .alert-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--red);
+    animation: dotPulse 1.2s ease-in-out infinite;
+  }
+  @keyframes dotPulse {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.5); }
+  }
+
+  /* ─── CONTENT AREA ─── */
+  .content { flex: 1; padding: 24px; max-width: 1280px; width: 100%; margin: 0 auto; }
+
+  /* ─── LOGIN ─── */
+  #screen-login {
+    background: var(--navy);
+    justify-content: center;
+    align-items: center;
+  }
+
+  .login-box {
+    background: var(--surface2);
+    border: 1px solid var(--border-bright);
+    border-radius: 16px;
+    padding: 48px 40px;
+    width: 380px;
+    box-shadow: var(--shadow), var(--shadow-blue);
+    animation: fadeUp 0.5s ease;
+  }
+
+  @keyframes fadeUp {
+    from { opacity:0; transform: translateY(20px); }
+    to { opacity:1; transform: translateY(0); }
+  }
+
+  .login-logo {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .login-logo h1 {
+    font-family: 'Chakra Petch', monospace;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 5px;
+    color: var(--accent);
+    text-shadow: 0 0 30px var(--cyan);
+  }
+
+  .login-logo p {
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+    margin-top: 4px;
+  }
+
+  .form-group { margin-bottom: 16px; }
+
+  .form-group label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+
+  .form-control {
+    width: 100%;
+    background: var(--surface3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text-primary);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .form-control:focus {
+    border-color: var(--blue-bright);
+    box-shadow: 0 0 0 3px var(--blue-glow);
+  }
+
+  .form-control option { background: var(--navy2); }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 18px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--blue) 0%, var(--blue-bright) 100%);
+    color: white;
+    box-shadow: 0 2px 12px rgba(30,111,191,0.4);
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(30,111,191,0.5); }
+
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--border-bright);
+    color: var(--text-primary);
+  }
+  .btn-outline:hover { background: var(--glass); border-color: var(--blue-bright); }
+
+  .btn-success { background: var(--green); color: white; }
+  .btn-danger { background: var(--red); color: white; }
+  .btn-amber { background: var(--amber); color: var(--navy); }
+  .btn-full { width: 100%; justify-content: center; }
+  .btn:disabled { opacity:0.4; cursor:not-allowed; }
+
+  /* ─── DASHBOARD ─── */
+  .dash-welcome {
+    margin-bottom: 32px;
+  }
+  .dash-welcome h2 {
+    font-family: 'Chakra Petch', monospace;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  .dash-welcome p {
+    color: var(--text-secondary);
+    font-size: 14px;
+    margin-top: 4px;
+  }
+
+  .tile-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+  }
+
+  .tile {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .tile::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--blue), var(--cyan));
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .tile:hover {
+    border-color: var(--border-bright);
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-blue);
+  }
+  .tile:hover::before { opacity: 1; }
+
+  .tile-icon {
+    font-size: 32px;
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .tile-title {
+    font-family: 'Chakra Petch', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: var(--text-primary);
+    line-height: 1.4;
+  }
+
+  /* ─── SECTION HEADERS ─── */
+  .section-header {
+    background: linear-gradient(135deg, var(--blue) 0%, #1557a0 100%);
+    border-radius: 8px 8px 0 0;
+    padding: 10px 16px;
+    font-family: 'Chakra Petch', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: white;
+    text-transform: uppercase;
+  }
+
+  .panel {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+
+  .panel-body { padding: 16px; }
+
+  /* ─── TABLES ─── */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .data-table thead th {
+    background: var(--navy3);
+    padding: 10px 12px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .data-table tbody tr {
+    border-bottom: 1px solid rgba(45,156,255,0.07);
+    transition: background 0.15s;
+    cursor: pointer;
+  }
+  .data-table tbody tr:hover { background: var(--glass); }
+  .data-table tbody tr.selected { background: rgba(45,156,255,0.12); }
+  .data-table tbody tr.row-pink { background: rgba(252,228,236,0.12); }
+  .data-table tbody tr.row-lavender { background: rgba(237,231,246,0.12); }
+
+  .data-table tbody td {
+    padding: 9px 12px;
+    color: var(--text-primary);
+  }
+
+  /* ─── STATUS BADGES ─── */
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+  .badge-entered { background: rgba(148,169,196,0.2); color: #94a9c4; border: 1px solid rgba(148,169,196,0.3); }
+  .badge-approved { background: rgba(34,197,94,0.15); color: var(--green); border: 1px solid rgba(34,197,94,0.3); }
+  .badge-rejected { background: rgba(255,59,59,0.15); color: var(--red); border: 1px solid rgba(255,59,59,0.3); }
+  .badge-suspended { background: rgba(245,166,35,0.15); color: var(--amber); border: 1px solid rgba(245,166,35,0.3); }
+  .badge-submitted { background: rgba(45,156,255,0.15); color: var(--blue-bright); border: 1px solid rgba(45,156,255,0.3); }
+  .badge-S { background: rgba(45,156,255,0.1); color: var(--blue-bright); border: 1px solid rgba(45,156,255,0.2); font-size:10px; }
+  .badge-B { background: rgba(245,166,35,0.1); color: var(--amber); border: 1px solid rgba(245,166,35,0.2); font-size:10px; }
+
+  /* ─── FORM GRID ─── */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 14px;
+  }
+
+  .form-row {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+
+  .form-row .form-group { flex: 1; margin-bottom: 0; }
+
+  /* ─── RECIPE MAKER LAYOUT ─── */
+  .recipe-maker-layout {
+    display: grid;
+    grid-template-columns: 1fr 260px;
+    gap: 16px;
+    align-items: start;
+  }
+
+  /* ─── SCALE INTERFACE ─── */
+  .scale-panel {
+    background: var(--navy);
+    border: 1px solid var(--border-bright);
+    border-radius: 10px;
+    padding: 16px;
+  }
+
+  .scale-panel-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--amber);
+    text-align: center;
+    margin-bottom: 14px;
+    text-transform: uppercase;
+  }
+
+  .scale-field {
+    background: var(--surface3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+  }
+
+  .scale-field-label {
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+  }
+
+  .scale-field-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  .scale-weight-display {
+    background: var(--navy2);
+    border: 2px solid var(--blue-bright);
+    border-radius: 8px;
+    padding: 14px;
+    text-align: center;
+    margin: 12px 0;
+  }
+
+  .scale-weight-label {
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .scale-weight-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--blue-bright);
+    display: block;
+    margin-top: 4px;
+  }
+
+  .diluted-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 8px 0;
+    font-size: 13px;
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+
+  .diluted-check input[type=checkbox] { accent-color: var(--blue-bright); width:14px; height:14px; }
+
+  /* ─── TOTAL WEIGHT BAR ─── */
+  .weight-bar-wrap {
+    background: var(--navy3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .weight-bar-label { font-size: 12px; color: var(--text-secondary); }
+
+  .weight-bar-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  .weight-progress {
+    flex: 1;
+    height: 6px;
+    background: var(--surface3);
+    border-radius: 3px;
+    margin: 0 16px;
+    overflow: hidden;
+  }
+
+  .weight-progress-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--blue), var(--cyan));
+    transition: width 0.4s ease;
+  }
+
+  .weight-progress-fill.warn { background: linear-gradient(90deg, var(--amber), #ff6b35); }
+  .weight-progress-fill.danger { background: linear-gradient(90deg, var(--red), #ff6b35); }
+
+  /* ─── ACTION BAR ─── */
+  .action-bar {
+    display: flex;
+    gap: 8px;
+    padding: 12px 16px;
+    background: var(--navy2);
+    border-top: 1px solid var(--border);
+  }
+
+  /* ─── BACK BUTTON / NAV ─── */
+  .nav-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .nav-row h2 {
+    font-family: 'Chakra Petch', monospace;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .breadcrumb {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-left: auto;
+  }
+  .breadcrumb span { color: var(--blue-bright); }
+
+  /* ─── DESIGN SELECTOR ─── */
+  .selector-tabs {
+    display: flex;
+    gap: 0;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .selector-tab {
+    padding: 9px 18px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    background: none;
+    border-left: none;
+    border-right: none;
+    border-top: none;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .selector-tab.active {
+    color: var(--blue-bright);
+    border-bottom-color: var(--blue-bright);
+  }
+
+  .scan-area {
+    background: var(--navy);
+    border: 2px dashed var(--border-bright);
+    border-radius: 10px;
+    padding: 32px;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+
+  .scan-area-icon { font-size: 40px; margin-bottom: 12px; }
+  .scan-area p { color: var(--text-secondary); font-size: 14px; margin-bottom: 16px; }
+
+  /* ─── FILTER BAR ─── */
+  .filter-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+
+  .filter-bar .form-control {
+    flex: 1;
+    min-width: 120px;
+    padding: 7px 12px;
+    font-size: 12px;
+  }
+
+  /* ─── MODAL ─── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface2);
+    border: 1px solid var(--border-bright);
+    border-radius: 14px;
+    padding: 28px;
+    width: 480px;
+    max-width: 90vw;
+    box-shadow: var(--shadow), 0 0 40px rgba(45,156,255,0.1);
+    animation: modalIn 0.25s ease;
+  }
+
+  @keyframes modalIn {
+    from { opacity:0; transform:scale(0.95); }
+    to { opacity:1; transform:scale(1); }
+  }
+
+  .modal h3 {
+    font-family: 'Chakra Petch', monospace;
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    color: var(--text-primary);
+  }
+
+  .modal-footer {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 20px;
+  }
+
+  /* ─── ERROR / SUCCESS TOAST ─── */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 2000;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    animation: toastIn 0.3s ease;
+    max-width: 320px;
+    display: none;
+  }
+  .toast.show { display: block; }
+  .toast-error { background: rgba(255,59,59,0.9); color: white; border: 1px solid var(--red); }
+  .toast-success { background: rgba(34,197,94,0.9); color: white; border: 1px solid var(--green); }
+
+  @keyframes toastIn {
+    from { opacity:0; transform:translateY(10px); }
+    to { opacity:1; transform:translateY(0); }
+  }
+
+  /* ─── RECIPE SUMMARY STATS ─── */
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .stat-card {
+    background: var(--surface3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    text-align: center;
+  }
+
+  .stat-card-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .stat-card-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  /* ─── BARCODE STICKER PRINT ─── */
+  .sticker-preview {
+    background: white;
+    color: #000;
+    border-radius: 8px;
+    padding: 14px;
+    width: 340px;
+    border: 2px solid var(--border-bright);
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .sticker-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    font-size: 11px;
+  }
+
+  .sticker-field { flex: 1; }
+  .sticker-field-label { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #555; }
+  .sticker-field-value { font-size: 12px; font-weight: 600; color: #000; font-family: 'DM Mono', monospace; }
+
+  .sticker-barcode {
+    background: #000;
+    height: 30px;
+    border-radius: 2px;
+    margin: 8px 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 9px;
+    letter-spacing: 3px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* ─── CONSUMPTION CALC ─── */
+  .calc-display {
+    background: var(--navy);
+    border: 1px solid var(--border-bright);
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+    margin: 16px 0;
+  }
+
+  .calc-formula {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+  }
+
+  .calc-result {
+    font-family: 'DM Mono', monospace;
+    font-size: 36px;
+    font-weight: 500;
+    color: var(--cyan);
+  }
+
+  .calc-unit {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-left: 6px;
+  }
+
+  /* ─── DYC ISSUE CONTROL ─── */
+  .dyc-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  /* ─── PRINTING SUBSTORE ─── */
+  .substore-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    max-width: 500px;
+    margin: 40px auto;
+  }
+
+  .substore-btn {
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 40px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.25s;
+    font-family: 'Chakra Petch', monospace;
+  }
+
+  .substore-btn:hover { border-color: var(--blue-bright); transform: translateY(-3px); box-shadow: var(--shadow-blue); }
+  .substore-btn.issue:hover { border-color: var(--green); }
+  .substore-btn.return-btn:hover { border-color: var(--amber); }
+
+  .substore-btn-icon { font-size: 36px; margin-bottom: 12px; display: block; }
+  .substore-btn-label { font-size: 14px; font-weight: 700; letter-spacing: 2px; color: var(--text-primary); }
+
+  /* ─── BULK MIXING SCREEN ─── */
+  .bulk-choice {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    max-width: 500px;
+    margin: 40px auto;
+  }
+
+  .bulk-choice-btn {
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 40px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+
+  .bulk-choice-btn:hover { border-color: var(--blue-bright); transform: translateY(-3px); box-shadow: var(--shadow-blue); }
+  .bulk-choice-btn-icon { font-size: 36px; margin-bottom: 12px; display: block; }
+  .bulk-choice-btn-label {
+    font-family: 'Chakra Petch', monospace;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--text-primary);
+  }
+  .bulk-choice-btn-desc { font-size: 12px; color: var(--text-secondary); margin-top: 6px; }
+
+  /* ─── SUGGESTED BULK CONTENT ─── */
+  .suggested-header { background: linear-gradient(135deg, #1557a0 0%, var(--blue) 100%); }
+
+  /* ─── DIVIDER ─── */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 20px 0;
+  }
+
+  /* ─── MISC ─── */
+  .text-center { text-align: center; }
+  .text-right { text-align: right; }
+  .mt-4 { margin-top: 16px; }
+  .mb-4 { margin-bottom: 16px; }
+  .flex { display: flex; }
+  .gap-2 { gap: 8px; }
+  .gap-3 { gap: 12px; }
+  .items-center { align-items: center; }
+  .justify-between { justify-content: space-between; }
+  .justify-end { justify-content: flex-end; }
+  .mono { font-family: 'DM Mono', monospace; }
+  .text-accent { color: var(--accent); }
+  .text-muted { color: var(--text-muted); }
+  .text-green { color: var(--green); }
+  .text-red { color: var(--red); }
+  .text-amber { color: var(--amber); }
+  .text-blue { color: var(--blue-bright); }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .info-item {
+    background: var(--surface3);
+    border-radius: 6px;
+    padding: 8px 12px;
+  }
+
+  .info-item-label { font-size: 10px; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 2px; }
+  .info-item-value { font-size: 13px; color: var(--text-primary); font-weight: 500; }
+
+  /* ─── SCROLL ─── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--navy); }
+  ::-webkit-scrollbar-thumb { background: var(--navy3); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--blue); }
+
+  /* ─── PRINT STYLES ─── */
+  @media print {
+    body { background: white; color: black; }
+    .topbar, .action-bar, .nav-row, .btn { display: none !important; }
+    .sticker-preview { border: 1px solid #ccc; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ───────────────────── TOAST ───────────────────── -->
+<div id="toast" class="toast"></div>
+
+<!-- ─────────────────── REJECTED ALERT MODAL ─────────── -->
+<div id="alertModal" class="modal-overlay">
+  <div class="modal">
+    <h3>⚠ Rejected Recipes — Color Variation</h3>
+    <p style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;">The following recipes were rejected by the merchant due to Color Variation. Please adjust and resubmit.</p>
+    <table class="data-table">
+      <thead><tr><th>Recipe Code</th><th>Design</th><th>Rejected On</th><th>Action</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">SLIDL10K834-1</td><td>DINO GREEN BASE</td><td>2026-03-28</td><td><button class="btn btn-amber" style="padding:4px 10px;font-size:11px;" onclick="handleReject()">Adjust</button></td></tr>
+        <tr><td class="mono">STESCO-123-2</td><td>SUNFLOWER</td><td>2026-03-29</td><td><button class="btn btn-amber" style="padding:4px 10px;font-size:11px;" onclick="handleReject()">Adjust</button></td></tr>
+      </tbody>
+    </table>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('alertModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─────────────────── BARCODE STICKER MODAL ─────────── -->
+<div id="barcodeModal" class="modal-overlay">
+  <div class="modal" style="width:400px;">
+    <h3>🏷 Recipe Barcode Sticker</h3>
+    <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px;">7.5cm × 4.5cm — Ready to print</p>
+    <div class="sticker-preview">
+      <div class="sticker-row">
+        <div class="sticker-field">
+          <div class="sticker-field-label">Design No</div>
+          <div class="sticker-field-value" id="stk-design-no">JJE01LIDL10K834</div>
+        </div>
+        <div class="sticker-field">
+          <div class="sticker-field-label">Design Name</div>
+          <div class="sticker-field-value" id="stk-design-name">DINO GREEN BASE</div>
+        </div>
+      </div>
+      <div class="sticker-row">
+        <div class="sticker-field">
+          <div class="sticker-field-label">Pantone Code</div>
+          <div class="sticker-field-value" id="stk-pantone">CC6666</div>
+        </div>
+        <div class="sticker-field">
+          <div class="sticker-field-label">Pantone Name</div>
+          <div class="sticker-field-value" id="stk-pantone-name">Fuzzy Wuzzy Brown</div>
+        </div>
+      </div>
+      <div class="sticker-row">
+        <div class="sticker-field"><div class="sticker-field-label">Buyer</div><div class="sticker-field-value" id="stk-buyer">LIDL</div></div>
+        <div class="sticker-field"><div class="sticker-field-label">Ink Type</div><div class="sticker-field-value" id="stk-ink">PLASTISOL</div></div>
+        <div class="sticker-field"><div class="sticker-field-label">S/B</div><div class="sticker-field-value" id="stk-sb">S</div></div>
+        <div class="sticker-field"><div class="sticker-field-label">Recipe Code</div><div class="sticker-field-value" id="stk-rc">LIDL10K834-1</div></div>
+      </div>
+      <div class="sticker-row">
+        <div class="sticker-field"><div class="sticker-field-label">Mixed Date</div><div class="sticker-field-value" id="stk-date">26-12-2026</div></div>
+        <div class="sticker-field"><div class="sticker-field-label">Qty</div><div class="sticker-field-value" id="stk-qty">8.99g</div></div>
+        <div class="sticker-field"><div class="sticker-field-label">Batch</div><div class="sticker-field-value" id="stk-batch">OO1</div></div>
+      </div>
+      <div class="sticker-barcode">||| ||| | |||| || | ||| | ||| || LIDL10K834-1-OO1 ||| | ||</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('barcodeModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="window.print()">🖨 Print Sticker</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     SCREEN: LOGIN
+══════════════════════════════════════════════════ -->
+<div id="screen-login" class="screen active">
+  <div style="position:fixed;inset:0;background:radial-gradient(ellipse at 30% 50%, rgba(30,111,191,0.15) 0%, transparent 60%), radial-gradient(ellipse at 70% 80%, rgba(0,212,255,0.08) 0%, transparent 50%);pointer-events:none;z-index:0;"></div>
+  <div style="position:relative;z-index:1;display:flex;align-items:center;justify-content:center;min-height:100vh;flex-direction:column;">
+    <div class="login-box">
+      <div class="login-logo">
+        <h1>COLOR MASTER</h1>
+        <p>JJM PRINTING — COLOR ROOM SYSTEM</p>
+      </div>
+      <div class="form-group">
+        <label>Username or Email</label>
+        <input class="form-control" type="text" placeholder="Enter username" id="login-user" value="colormaster">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input class="form-control" type="password" placeholder="••••••••" id="login-pass" value="••••••••">
+      </div>
+      <div class="form-group" style="margin-top:8px;">
+        <label>Role</label>
+        <select class="form-control" id="login-role">
+          <option value="colormaster">Color Master (Color Room User)</option>
+          <option value="manager">Printing Manager</option>
+          <option value="incharge">Color Room In-Charge</option>
+          <option value="admin">MIS Admin</option>
+        </select>
+      </div>
+      <button class="btn btn-primary btn-full" style="margin-top:20px;" onclick="doLogin()">Log In</button>
+    </div>
+    <p style="margin-top:20px;font-size:11px;color:var(--text-muted);">v1.0 — NOW Datatex ERP Integration</p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     SCREEN: DASHBOARD
+══════════════════════════════════════════════════ -->
+<div id="screen-dashboard" class="screen">
+  <div class="topbar">
+    <div class="topbar-logo">COLOR MASTER <span>JJM PRINTING — COLOR ROOM SYSTEM</span></div>
+    <div class="topbar-right">
+      <button class="alert-btn visible" id="alertBtn" onclick="openModal('alertModal')">
+        <span class="alert-dot"></span> 2 REJECTED
+      </button>
+      <span class="topbar-user" id="topbar-user">Color Master User</span>
+      <button class="btn btn-outline" style="padding:5px 12px;font-size:12px;" onclick="showScreen('login')">Sign Out</button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="dash-welcome">
+      <h2>Good morning, <span class="text-accent">Samal</span></h2>
+      <p>Color Room Management System — TODAY: <span class="mono text-blue">02 APR 2026</span></p>
+    </div>
+
+    <div class="stat-row" style="grid-template-columns:repeat(4,1fr);">
+      <div class="stat-card"><div class="stat-card-label">Pending Recipes</div><div class="stat-card-value">7</div></div>
+      <div class="stat-card"><div class="stat-card-label">Approved Today</div><div class="stat-card-value text-green">4</div></div>
+      <div class="stat-card"><div class="stat-card-label">Rejected</div><div class="stat-card-value text-red">2</div></div>
+      <div class="stat-card"><div class="stat-card-label">In Production</div><div class="stat-card-value text-amber">3</div></div>
+    </div>
+
+    <div class="tile-grid">
+      <div class="tile" onclick="showScreen('design-selector','sample')">
+        <span class="tile-icon">🧪</span>
+        <div class="tile-title">SAMPLE<br>MIXING</div>
+      </div>
+      <div class="tile" onclick="showScreen('bulk-mixing')">
+        <span class="tile-icon">🏭</span>
+        <div class="tile-title">BULK<br>MIXING</div>
+      </div>
+      <div class="tile" onclick="showScreen('design-selector','submit')">
+        <span class="tile-icon">📤</span>
+        <div class="tile-title">SAMPLE<br>SUBMISSION</div>
+      </div>
+      <div class="tile" onclick="showScreen('recipe-book')">
+        <span class="tile-icon">📖</span>
+        <div class="tile-title">RECIPE<br>BOOK</div>
+      </div>
+      <div class="tile" onclick="showScreen('printing-substore')">
+        <span class="tile-icon">🏪</span>
+        <div class="tile-title">PRINTING<br>SUB-STORE</div>
+      </div>
+      <div class="tile" onclick="showScreen('dyc-control')">
+        <span class="tile-icon">🔐</span>
+        <div class="tile-title">DYC ISSUE<br>CONTROL</div>
+      </div>
+      <div class="tile" onclick="showScreen('dyc-barcode')">
+        <span class="tile-icon">🏷</span>
+        <div class="tile-title">DYC BARCODE<br>GENERATOR</div>
+      </div>
+      <div class="tile" onclick="showScreen('consumption-calc')">
+        <span class="tile-icon">⚖</span>
+        <div class="tile-title">CONSUMPTION<br>CALCULATOR</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     SCREEN: DESIGN SELECTOR
+══════════════════════════════════════════════════ -->
+<div id="screen-design-selector" class="screen">
+  <div class="topbar">
+    <div class="topbar-logo">COLOR MASTER <span>JJM PRINTING</span></div>
+    <div class="topbar-right">
+      <button class="alert-btn visible" onclick="openModal('alertModal')"><span class="alert-dot"></span> 2 REJECTED</button>
+      <button class="btn btn-outline" style="padding:5px 12px;font-size:12px;" onclick="showScreen('dashboard')">⌂ Dashboard</button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="nav-row">
+      <button class="btn btn-outline" onclick="showScreen('dashboard')">← Back</button>
+      <h2 id="selector-title">DESIGN SELECTOR</h2>
+      <span class="breadcrumb">Dashboard → <span id="selector-crumb">Sample Mixing</span></span>
+    </div>
+
+    <div class="panel">
+      <div class="section-header">SELECT DESIGN</div>
+      <div class="panel-body">
+        <div class="selector-tabs">
+          <button class="selector-tab active" onclick="setTab(this,'scan-tab')">📷 Scan Barcode</button>
+          <button class="selector-tab" onclick="setTab(this,'list-tab')">📋 Select from List</button>
+        </div>
+
+        <div id="scan-tab">
+          <div class="scan-area">
+            <div class="scan-area-icon">⬜</div>
+            <p>Place design barcode in front of scanner or type Design Code below</p>
+            <div style="display:flex;gap:8px;max-width:360px;margin:0 auto;">
+              <input class="form-control" id="scan-input" placeholder="Scan or type Design Code..." style="flex:1;">
+              <button class="btn btn-primary" onclick="scanDesign()">→ Load</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="list-tab" style="display:none;">
+          <div class="filter-bar">
+            <input class="form-control" placeholder="Design No" id="f-design-no">
+            <input class="form-control" placeholder="Style No" id="f-style">
+            <input class="form-control" placeholder="Buyer" id="f-buyer">
+            <select class="form-control" id="f-inktype">
+              <option value="">All Ink Types</option>
+              <option>Water Base Ink</option><option>Rubber Ink</option>
+              <option>Plastisol</option><option>Silicone</option><option>Discharge</option>
+            </select>
+            <button class="btn btn-outline" onclick="filterDesigns()">Filter</button>
+          </div>
+
+          <table class="data-table" id="design-list-table">
+            <thead>
+              <tr>
+                <th>Date</th><th>Design No</th><th>Style No</th><th>Design Name</th>
+                <th>Buyer</th><th>Ink Type</th><th>Status</th><th>Last User</th>
+              </tr>
+            </thead>
+            <tbody id="design-list-body">
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     SCREEN: RECIPE HEADER
+══════════════════════════════════════════════════ -->
+<div id="screen-recipe-header" class="screen">
+  <div class="topbar">
+    <div class="topbar-logo">COLOR MASTER <span>JJM PRINTING</span></div>
+    <div class="topbar-right">
+      <button class="alert-btn visible" onclick="openModal('alertModal')"><span class="alert-dot"></span> 2 REJECTED</button>
+      <button class="btn btn-outline" style="padding:5px 12px;font-size:12px;" onclick="showScreen('dashboard')">⌂ Dashboard</button>
+    </div>
+  </div>
+  <div class="content" style="max-width:700px;">
+    <div class="nav-row">
+      <button class="btn btn-outline" onclick="showScreen('design-selector','sample')">← Back</button>
+      <h2>RECIPE HEADER</h2>
+      <span class="breadcrumb">Sample Mixing → <span>Recipe Header</span></span>
+    </div>
+
+    <div class="panel" style="margin-bottom:16px;">
+      <div class="section-header">SELECTED DESIGN</div>
+      <div class="panel-body">
+        <div class="info-grid">
+          <div class="info-item"><div class="info-item-label">Design No</div><div class="info-item-value mono" id="rh-design-no">TESA-JC123</div></div>
+          <div class="info-item"><div class="info-item-label">Design Name</div><div class="info-item-value" id="rh-design-name">SUNFLOWER</div></div>
+          <div class="info-item"><div class="info-item-label">Buyer</div><div class="info-item-value" id="rh-buyer">TESCO</div></div>
+          <div class="info-item"><div class="info-item-label">Style No</div><div class="info-item-value" id="rh-style">TES111</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="section-header">RECIPE PARAMETERS</div>
+      <div class="panel-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Buyer</label>
+            <input class="form-control" id="rh-f-buyer" value="TESCO" readonly style="opacity:0.7;">
+          </div>
+          <div class="form-group">
+            <label>Design Name</label>
+            <input class="form-control" value="SUNFLOWER" readonly style="opacity:0.7;">
+          </div>
+          <div class="form-group">
+            <label>Ink Type</label>
+            <select class="form-control" id="rh-ink-type">
+              <option>Water Base Ink</option><option>Rubber Ink</option>
+              <option>Plastisol</option><option>Silicone</option><option>Discharge</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Warehouse</label>
+            <input class="form-control" value="JRG-PRINTING" readonly style="opacity:0.7;">
+          </div>
+          <div class="form-group">
+            <label>Color *</label>
+            <select class="form-control" id="rh-color">
+              <option value="">— Select Color —</option>
+              <option>Fuzzy Wuzzy Brown</option>
+              <option>Iron Atmosphere</option>
+              <option>Buff Yellow</option>
+              <option>Iceberg Green</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Pantone Code *</label>
+            <select class="form-control" id="rh-pantone">
+              <option value="">— Select Pantone —</option>
+              <option>18-1140TCX (Iron)</option>
+              <option>14-0807TCX (Buff)</option>
+              <option>16-1406TCX (Atmosphere)</option>
+              <option>16-5808TCX (Iceberg Green)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Waste Percentage (%)</label>
+            <input class="form-control" type="number" value="10" id="rh-waste">
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:20px;">
+          <button class="btn btn-outline" onclick="showScreen('design-selector','sample')">← Back</button>
+          <button class="btn btn-primary" onclick="proceedToMixing()">Next →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     SCREEN: RECIPE MAKER (SAMPLE MIXING)
+══════════════════════════════════════════════════ -->
+<div id="screen-recipe-maker" class="screen">
+  <div class="topbar">
+    <div class="topbar-logo">COLOR MASTER <span>JJM PRINTING</span></div>
+    <div class="topbar-right">
+      <button class="alert-btn visible" onclick="openModal('alertModal')"><span class="alert-dot"></span> 2 REJECTED</button>
+      <button class="btn btn-outline" style="padding:5px 12px;font-size:12px;" onclick="showScreen('dashboard')">⌂ Dashboard</button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="nav-row">
+      <button class="btn btn-outline" onclick="showScreen('recipe-header')">← Back</button>
+      <h2>RECIPE MAKER — ADD COLORS</h2>
+      <span class="breadcrumb">Sample Mixing → Recipe Maker</span>
+    </div>
+
+    <div class="weight-bar-wrap">
+      <div>
+        <div class="weight-bar-label">TOTAL WEIGHT</div>
+      </div>
+      <div class="weight-progress"><div class="weight-progress-fill" id="weight-progress-bar" style="width:0%"></div></div>
+      <div class="weight-bar-value"><span id="total-weight-display">0.0</span> <span style="font-size:13px;color:var(--text-muted)">/ 500g</span></div>
+    </div>
+
+    <div class="recipe-maker-layout">
+      <!-- LEFT: Grid -->
+      <div>
+        <div class="panel">
+          <div class="section-header" style="display:flex;justify-content:space-between;align-items:center;">
+            <span>RECIPE LINES</span>
+            <span class="mono" style="font-size:12px;" id="rm-recipe-code-display">Recipe: STESCO-123-1 / OO1</span>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th><th>Color Code</th><th>Color Name</th>
+                <th>Added Weight (g)</th><th>% of Current Weight</th><th></th>
+              </tr>
+            </thead>
+            <tbody id="recipe-lines-body">
+              <tr><td colspan="6" class="text-center text-muted" style="padding:24px;font-size:13px;">No colors added yet. Scan a DYC barcode to begin.</td></tr>
+            </tbody>
+          </table>
+          <div class="action-bar">
+            <button class="btn btn-primary" onclick="submitRecipe()" id="rm-submit-btn">Submit</button>
+            <button class="btn btn-outline" disabled id="rm-delete-btn" title="Delete disabled during mixing">Delete</button>
+            <button class="btn btn-outline" onclick="modifyRecipe()">Modify</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Scale Interface -->
+      <div class="scale-panel">
+        <div class="scale-panel-title">For Adding Colors</div>
+
+        <div style="margin-bottom:10px;">
+          <div style="font-size:10px;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;">Scan Barcode *</div>
+          <div style="display:flex;gap:6px;">
+            <input class="form-control" id="dyc-barcode-input" placeholder="Scan DYC barcode..." style="font-size:12px;padding:7px 10px;flex:1;">
+            <button class="btn btn-primary" style="padding:7px 10px;" onclick="scanDYC()">→</button>
+          </div>
+        </div>
+
+        <div class="scale-field">
+          <div class="scale-field-label">Color Code</div>
+          <div class="scale-field-value" id="scale-color-code">—</div>
+        </div>
+
+        <div class="scale-field">
+          <div class="scale-field-label">Color Name</div>
+          <div class="scale-field-value" id="scale-color-name">—</div>
+        </div>
+
+        <label class="diluted-check">
+          <input type="checkbox" id="diluted-check"> Diluted (×0.1)
+        </label>
+
+        <div class="scale-field">
+          <div class="scale-field-label">Available Weight in Balance</div>
+          <div class="scale-field-value" id="scale-avail-weight">—</div>
+        </div>
+
+        <div class="scale-weight-display">
+          <div class="scale-weight-label">WEIGHT (g) FROM SCALE</div>
+          <span class="scale-weight-value" id="scale-weight-val">0.0</span>
+        </div>
+
+        <div style="display:flex;gap:6px;margin-bottom:8px;">
+          <button class="btn btn-outline" style="flex:1;font-size:12px;" onclick="simulateScale(-0.5)">−</button>
+          <button class="btn btn-outline" style="flex:1;font-size:12px;" onclick="simulateScale(0.5)">+</button>
+        </div>
+
+        <button class="btn btn-success btn-full" onclick="addColorToRecipe()" id="add-color-btn" disabled>
+          + Add to Recipe
+        </button>
+
+        <button class="btn btn-outline btn-full" style="margin-top:6px;font-size:12px;" onclick="cancelLastEntry()" id="cancel-entry-btn" disabled>
+          ✕ Cancel Last Entry
+        </button>
+      </div>
+    </div>
+
+    <!-- Final Recipe Content (shown after submit) -->
+    <div id="final-recipe-section" style="display:none;margin-top:20px;">
+      <div class="panel">
+        <div class="section-header" style="background:linear-gradient(135deg,#1a6b3a,#22c55e);">FINAL RECIPE CONTENT</div>
+        <table class="data-table">
+          <thead>
+            <tr><th>#</th><th>Color Code</th><th>Color Name</th><th>Total Weight (g)</th><th>% of Total</th></tr>
+          </thead>
+          <tbody id="final-recipe-body"></tbody>
+        </table>
+        <div class="action-bar">
+          <button class="btn btn-success" onclick="saveRecipe()">💾 Save Recipe</button>
+          <button class="btn btn-outline" onclick="document.getElementById('final-recipe-section').style.display='none'">Modify</button>
+          <button class="btn btn-outline" disabled>Delete</button>
+          <span style="margin-left:auto;font-family:'DM Mono',monospace;font-size:14px;color:var(--accent);">Total: <span id="final-total-weight">0.0</span>g</span>
+        </div>
+      </div>
+
+      <!-- Recipe Book Preview -->
+      <div class="panel">
+        <div class="section-header">RECIPE BOOK — ENTRY PREVIEW</div>
+        <table class="data-table">
+          <thead><tr><th>Style</th><th>Project</th><th>Design</th><th>Recipe Code</th><th>Suffix</th><th>Created By</th><th>Status</th><th>S/B</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>TES111</td><td>JJP-2024</td><td>TESA-JC123</td>
+              <td class="mono text-blue">STESCO-123-1</td><td class="mono">OO1</td>
+              <td>SAMAL</td>
+              <td><span class="badge badge-entered">Entered</span></td>
+              <td><span class="badge badge-S">S</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="action-bar">
+          <button class="btn btn-outline" onclick="openBarcodeModal()">🏷 Print Barcode</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     SCREEN: RECIPE BOOK
+══════════════════════════════════════════════════ -->
+<div id="screen-recipe-book" class="screen">
+  <div class="topbar">
+    <div class="topbar-logo">COLOR MASTER <span>JJM PRINTING</span></div>
+    <div class="topbar-right">
+      <button class="alert-btn visible" onclick="openModal('alertModal')"><span class="alert-dot"></span> 2 REJECTED</button>
+      <button class="btn btn-outline" style="padding:5px 12px;font-size:12px;" onclick="showScreen('dashboard')">⌂ Dashboard</button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="nav-row">
+      <button class="btn btn-outline" onclick="showScreen('dashboard')">← Back</button>
+      <h2>RECIPE BOOK</h2>
+      <span class="breadcrumb">Dashboard → <span>Recipe Book</span></span>
+    </div>
+
+    <div class="panel">
+      <div class="section-header" style="display:flex;justify-content:space-between;align-items:center;">
+        <span>ALL RECIPES</span>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-outline" style="padding:4px 10px;font-size:11px;" onclick="filterRB('all')">All</button>
+          <button class="btn btn-outline" style="padding:4px 10px;font-size:11px;" onclick="filterRB('S')">Sample</button>
+          <button class="btn btn-outline" style="padding:4px 10px;font-size:11px;" onclick="filterRB('B')">Bulk</button>
+        </div>
+      </div>
+      <div style="padding:12px 16px;border-bottom:1px solid var(--border);">
+        <div class="filter-bar">
+          <input class="form-control" placeholder="Recipe Code" id="rb-f-code">
+          <input class="form-control" placeholder="Design" id="rb-f-design">
+          <select class="form-control" id="rb-f-status">
+            <option value="">All Status</option>
+            <option>Entered</option><option>Approved</option><option>Rejected</option><option>Suspended</option>
+          </select>
+          <button class="btn btn-outline" onclick="searchRecipeBook()">Search</button>
+        </div>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr><th>Style</th><th>Project</th><th>Design</th><th>Recipe Code</th><th>Suffix</th><th>S/B</th><th>Adj.</th><th>Creation User</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="rb-body"></tbody>
+      </table>
+      <div class="action-bar">
+        <button class="btn btn-primary" onclick="showScreen('design-selector','sample')">+ New Recipe</button>
+        <button class="btn btn-outline" onclick="openBarcodeModal()" id="rb-print-btn" disabled>🏷 Print Barcode</button>
+        <button class="btn btn-outline" id="rb-modify-btn" disabled>✏ Modify</button>
+        <button class="btn btn-danger" id="rb-delete-btn" disabled>🗑 Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     SCREEN: SAMPLE SUBMISSION
+══════════════════════════════════════════════════ -->
+<div id="screen-sample-submission" class="screen">
+  <div class="topbar">
+    <div class="topbar-logo">COLOR MASTER <span>JJM PRINTING</span></div>
+    <div class="topbar-right">
+      <button class="alert-btn visible" onclick="openModal('alertModal')"><span class="alert-dot"></span> 2 REJECTED</button>
+      <button class="btn btn-outline" style="padding:5px 12px;font-size:12px;" onclick="showScreen('dashboard')">⌂ Dashboard</button>
+    </div>
+  </div>
+  <div class="content" style="max-width:800px;">
+    <div class="nav-row">
+      <button class="btn btn-outline" onclick="showScreen('design-selector','submit')">← Back</button>
+      <h2>SAMPLE SUBMISSION</h2>
+      <span class="breadcrumb">Dashboard → <span>Sample Submission</span></span>
+    </div>
+
+    <div class="panel">
+      <div class="section-header">DESIGN DETAILS</div>
+      <div class="panel-body">
+        <div class="info-grid">
+          <div class="info-item"><div class="info-item-label">Date</div><div class="info-item-value mono">2024.11.05</div></div>
+          <div class="info-item"><div class="info-item-label">Design No</div><div class="info-item-value mono text-blue">TESA-JC123</div></div>
+          <div class="info-item"><div class="info-item-label">Style No</div><div class="info-item-value">ssss-xyz-01</div></div>
+          <div class="info-item"><div class="info-item-label">Ink Type</div><div class="info-item-value">Water Base</div></div>
+          <div class="info-item"><div class="info-item-label">Buyer</div><div class="info-item-value">TESCO</div></div>
+          <div class="info-item"><div class="info-item-label">Design Name</div><div class="info-item-value">SUNFLOWER</div></div>
+          <div class="info-item"><div class="info-item-label">Sample Status</div><div class="info-item-value"><span class="badge badge-suspended">SUSPENDED</span></div></div>
+          <div class="info-item"><div class="info-item-label">Last Updated By</div><div class="info-item-value">SAMAL</div></div>
+        </div>
+
+        <div style="background:var(--navy);border:1px solid var(--border);border-radius:8px;padding:16px;margin-top:8px;">
+          <div style="font-size:11px;color:var(--text-muted);letter-spacing:1px;margin-bottom:10px;">EMAIL PREVIEW — WILL BE SENT TO TESCO MERCHANTS</div>
+          <div style="font-size:12px;line-height:1.8;color:var(--text-secondary);">
+            <strong style="color:var(--text-primary);">Subject:</strong> Action Required – New Design Submission<br>
+            <strong style="color:var(--text-primary);">To:</strong> merchant@tesco.com, buyer@tesco.com<br><br>
+            Dear Merchant,<br><br>
+            A new design, <em>"SUNFLOWER"</em> (Design Code: TESA-JC123), has been submitted. Please review and approve it at your earliest convenience.<br><br>
+            Best Regards,<br>
+            Printing Development Team
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;margin-top:16px;gap:10px;">
+          <button class="btn btn-outline" onclick="showScreen('design-selector','submit')">Cancel</button>
+          <button class="btn btn-success" onclick="submitSample()" style="padding:10px 28px;font-size:14px;">
+            📤 SUBMIT TO MERCHANT
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     SCREEN: BULK MIXING
+══════════════════════════════════════════════════ -->
+<div id="screen-bulk-mixing" class="screen">
+  <div class="topbar">
+    <div class="topbar-logo">COLOR MASTER <span>JJM PRINTING</span></div>
+    <div class="topbar-right">
+      <button class="alert-btn visible" onclick="openModal('alertModal')"><span class="alert-dot"></span> 2 REJECTED</button>
+      <button class="btn btn-outline" style="padding:5px 12px;font-size:12px;" onclick="showScreen('dashboard')">⌂ Dashboard</button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="nav-row">
+      <button class="btn btn-outline" onclick="showScreen('dashboard')">← Back</button>
+      <h2>BULK MIXING</h2>
+      <span class="breadcrumb">Dashboard → <span>Bulk Mixing</span></span>
+    </div>
+
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px 16px;margin-bottom:20px;font-size:12px;color:var(--text-secondary);">
+      ℹ Only <strong style="color:var(--green)">Approved</strong> sample recipes and approved bulk recipes are available for selection.
+    </div>
+
+    <div class="bulk-choice">
+      <div class="bulk-choice-btn" onclick="showScreen('bulk-recipe-creator','mix')">
+        <span class="bulk-choice-btn-icon">🆕</span>
+        <div class="bulk-choice-btn-label">MIX</div>
+        <div class="bulk-choice-btn-desc">Fresh bulk from approved sample/bulk recipe</div>
+      </div>
+      <div class="bulk-choice-btn" onclick="showScreen('bulk-recipe-creator','adjust')">
+        <span class="bulk-choice-btn-icon">🔧</span>
+        <div class="bulk-choice-btn-label">ADJUST</div>
+        <div class="bulk-choice-btn-desc">Modify existing bulk recipe</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="section-header">RECIPE BOOK — APPROVED ONLY</div>
+      <table class="data-table">
+        <thead><tr><th>Style</th><th>Project</th><th>Design</th><th>Recipe Code</th><th>Suffix</th><th>S/B</th><th>Status</th><th>Select</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>TES111</td><td>JJP-2024</td><td>TESA-JC123</td>
+            <td class="mono text-blue">SLIDL10K834-1</td><td class="mono">OO1</td>
+            <td><span class="badge badge-S">S</span></td>
+            <td><span class="badge badge-approved">Approved</span></td>
+            <td><button class="btn btn-outline" style="padding:3px 10px;font-size:11px;" onclick="showScreen('bulk-recipe-creator','mix')">Select →</button></td>
+          </tr>
+          <tr>
+            <td>TES111</td><td>JJP-2024</td><td>TESA-JC123</td>
+            <td class="mono text-amber">BLIDL10K834-1</td><td class="mono">OO1</td>
+            <td><span class="badge badge-B">B</span></td>
+            <td><span class="badge badge-approved">Approved</span></td>
+            <td><button class="btn btn-outline" style="padding:3px 10px;font-size:11px;" onclick="showScreen('bulk-recipe-creator','mix')">Select →</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     SCREEN: BULK RECIPE CREATOR
+══════════════════════════════════════════════════ -->
+<div id="screen-bulk-recipe-creator" class="screen">
+  <div class="topbar">
+    <div class="topbar-logo">COLOR MASTER <span>JJM PRINTING</span></div>
+    <div class="topbar-right">
+      <button class="alert-btn visible" onclick="openModal('alertModal')"><span class="alert-dot"></span> 2 REJECTED</button>
+      <button class="btn btn-outline" style="padding:5px 12px;font-size:12px;" onclick="showScreen('dashboard')">⌂ Dashboard</button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="nav-row">
+      <button class="btn btn-outline" onclick="showScreen('bulk-mixing')">← Back</button>
+      <h2 id="bulk-creator-title">BULK RECIPE CREATOR</h2>
+      <span class="breadcrumb">Bulk Mixing → <span>Recipe Creator</span></span>
+    </div>
+
+    <div style="display:grid;grid-template-columns:340px 1fr;gap:16px;align-items:start;">
+      <!-- Recipe Creator form -->
+      <div class="panel">
+        <div class="section-header">RECIPE CREATOR</div>
+        <div class="panel-body">
+          <div class="form-group"><label>Recipe Type</label><input class="form-control" value="RCP" readonly style="opacity:0.7;"></div>
+          <div class="form-group"><label>Recipe Code</label><input class="form-control" value="BLIDL10K834-2" readonly style="opacity:0.7;font-family:'DM Mono',monospace;"></div>
+          <div class="form-group"><label>Suffix</label><input class="form-control" id="bulk-suffix" value="OO2"></div>
+          <div class="form-group"><label>Batch</label>
+            <select class="form-control" id="bulk-batch" onchange="toggleBatchFields()">
+              <option>1st Batch</option><option>Next Batch</option>
+            </select>
+          </div>
+          <div class="form-group" id="prod-order-group" style="display:none;">
+            <label>Production Order</label>
+            <input class="form-control" id="bulk-prod-order" placeholder="Enter PO code">
+          </div>
+          <div class="form-group"><label>Qty (g) to mix *</label><input class="form-control" type="number" id="bulk-qty" value="5000" max="5000" step="1"></div>
+          <div class="form-group" id="pieces-group" style="display:none;"><label>Pieces to be Printed</label><input class="form-control" type="number" id="bulk-pieces"></div>
+          <div class="form-group" id="ink-cons-group" style="display:none;"><label>Ink Consumption Per Piece</label><input class="form-control" id="bulk-ink-cons" readonly style="opacity:0.7;"></div>
+          <div style="display:flex;justify-content:space-between;margin-top:16px;">
+            <button class="btn btn-outline" onclick="showScreen('bulk-mixing')">← Back</button>
+            <button class="btn btn-primary" onclick="proceedBulkMixing()">Next →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Suggested content + mixer -->
+      <div>
+        <div class="panel" style="margin-bottom:16px;">
+          <div class="section-header suggested-header">SUGGESTED BULK RECIPE CONTENT</div>
+          <table class="data-table">
+            <thead>
+              <tr><th>#</th><th>Color Code</th><th>Color Name</th><th>Sample Total (g)</th><th>% Sample</th><th>Suggested Bulk (g)</th><th>% Bulk</th></tr>
+            </thead>
+            <tbody>
+              <tr class="row-lavender"><td>1</td><td class="mono">HT-RED</td><td>Red</td><td>2.7</td><td>35.06%</td><td class="mono text-accent">1753</td><td>35.06%</td></tr>
+              <tr class="row-lavender"><td>2</td><td class="mono">HT-YLW</td><td>Yellow</td><td>2</td><td>25.97%</td><td class="mono text-accent">1298.5</td><td>25.97%</td></tr>
+              <tr class="row-lavender"><td>3</td><td class="mono">HT-BRN</td><td>Brown</td><td>3</td><td>38.96%</td><td class="mono text-accent">1948</td><td>38.96%</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Bulk Recipe Maker -->
+        <div class="weight-bar-wrap">
+          <div><div class="weight-bar-label">BULK TOTAL WEIGHT</div></div>
+          <div class="weight-progress"><div class="weight-progress-fill" id="bulk-weight-bar" style="width:0%"></div></div>
+          <div class="weight-bar-value"><span id="bulk-total-display">0.0</span> <span style="font-size:13px;color:var(--text-muted)">/ 5000g</span></div>
+        </div>
+
+        <div class="recipe-maker-layout">
+          <div class="panel">
+            <div class="section-header">BULK RECIPE MAKER — ADD COLORS</div>
+            <table class="data-table">
+              <thead><tr><th>#</th><th>Color Code</th><th>Color Name</th><th>Added Weight (g)</th><th>% Current</th></tr></thead>
+              <tbody id="bulk-recipe-lines">
+                <tr><td colspan="5" class="text-center text-muted" style="padding:24px;font-size:13px;">Scan DYC barcode to begin bulk mixing.</td></tr>
+              </tbody>
+            </table>
+            <div class="action-bar">
+              <button class="btn btn-primary" onclick="submitBulkRecipe()">Submit</button>
+              <button class="btn btn-outline" disabled>Delete</button>
+              <button class="btn btn-outline">Modify</button>
+            </div>
+          </div>
+
+          <div class="scale-panel">
+            <div class="scale-panel-title">For Adding Colors — Bulk</div>
+            <div style="margin-bottom:10px;">
+              <div style="font-size:10px;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;">Scan Barcode *</div>
+              <div style="display:flex;gap:6px;">
+                <input class="form-control" id="bulk-dyc-barcode" placeholder="Scan DYC barcode..." style="font-size:12px;padding:7px 10px;flex:1;">
+                <button class="btn btn-primary" style="padding:7px 10px;" onclick="scanBulkDYC()">→</button>
+              </div>
+            </div>
+            <div class="scale-field"><div class="scale-field-label">Color Code</div><div class="scale-field-value" id="bulk-color-code">—</div></div>
+            <div class="scale-field"><div class="scale-field-label">Color Name</div><div class="scale-field-value" id="bulk-color-name">—</div></div>
+            <label class="diluted-check"><input type="checkbox" id="bulk-diluted"> Diluted (×0.1)</label>
+            <div class="scale-field"><div class="scale-field-label">Available Weight (Project)</div><div class="scale-field-value" id="bulk-avail">—</div></div>
+            <div class="scale-weight-display">
+              <div class="scale-weight-label">WEIGHT (g) FROM SCALE</div>
+              <span class="scale-weight-value" id="bulk-weight-val">0.0</span>
+            </div>
+            <div style="display:flex;gap:6px;margin-bottom:8px;">
+              <button class="btn btn-outline" style="flex:1;font-size:12px;" onclick="adjustBulkScale(-50)">−50</button>
+              <button class="btn btn-outline" style="flex:1;font-size:12px;" onclick="adjustBulkScale(50)">+50</button>
+            </div>
+            <button class="btn btn-success btn-full" onclick="addBulkColor()" id="bulk-add-btn" disabled>+ Add to Recipe</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     SCREEN: PRINTING SUB-STORE
+══════════════════════════════════════════════════ -->
+<div id="screen-printing-substore" class="screen">
+  <div class="topbar">
+    <div class="topbar-logo">COLOR MASTER <span>JJM PRINTING</span></div>
+    <div class="topbar-right">
+      <button class="alert-btn visible" onclick="openModal('alertModal')"><span class="alert-dot"></span> 2 REJECTED</button>
+      <button class="btn btn-outline" style="padding:5px 12px;font-size:12px;" onclick="showScreen('dashboard')">⌂ Dashboard</button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="nav-row">
+      <button class="btn btn-outline" onclick="showScreen('dashboard')">← Back</button>
+      <h2>PRINTING SUB-STORE</h2>
+      <span class="breadcrumb">Dashboard → <span>Printing Sub-Store</span></span>
+    </div>
+
+    <div style="max-width:400px;margin-bottom:24px;">
+      <label style="font-size:12px;font-weight:600;color:var(--text-secondary);letter-spacing:1px;text-transform:uppercase;">Batch</label>
+      <select class="form-control" style="margin-top:6px;" id="ps-batch">
+        <option>1st Batch</option><option>Next Batch</option>
+      </select>
+    </div>
+
+    <div class="substore-btns">
+      <div class="substore-btn issue" onclick="showPSAction('issue')">
+        <span class="substore-btn-icon">📦</span>
+        <div class="substore-btn-label">BULK ISSUE</div>
+        <div style="font-size:12px;color:var(--text-secondary);margin-top:6px;">Issue mixture to production</div>
+      </div>
+      <div class="substore-btn return-btn" onclick="showPSAction('return')">
+        <span class="substore-btn-icon">↩</span>
+        <div class="substore-btn-label">RETURN</div>
+        <div style="font-size:12px;color:var(--text-secondary);margin-top:6px;">Receive returned mixture</div>
+      </div>
+    </div>
+
+    <div id="ps-issue-panel" style="display:none;" class="panel">
+      <div class="section-header">BULK ISSUE — SCALE INTERFACE</div>
+      <div class="panel-body" style="display:grid;grid-template-columns:1fr 260px;gap:16px;">
+        <div>
+          <div class="form-group"><label>Scan Recipe Barcode</label><div style="display:flex;gap:8px;"><input class="form-control" placeholder="Scan recipe barcode..." id="ps-barcode"><button class="btn btn-primary" onclick="psLoadRecipe()">Load</button></div></div>
+          <div class="info-grid" id="ps-recipe-info" style="display:none;">
+            <div class="info-item"><div class="info-item-label">Recipe Code</div><div class="info-item-value mono text-blue">BLIDL10K834-1</div></div>
+            <div class="info-item"><div class="info-item-label">Design</div><div class="info-item-value">DINO GREEN BASE</div></div>
+            <div class="info-item"><div class="info-item-label">Buyer</div><div class="info-item-value">LIDL</div></div>
+            <div class="info-item"><div class="info-item-label">Status</div><div class="info-item-value"><span class="badge badge-approved">Approved</span></div></div>
+          </div>
+        </div>
+        <div class="scale-panel">
+          <div class="scale-panel-title">Measuring Issued Weight</div>
+          <div class="scale-weight-display"><div class="scale-weight-label">WEIGHT (g)</div><span class="scale-weight-value">4998.2</span></div>
+          <button class="btn btn-success btn-full" onclick="issueToProduction()">✓ Confirm Issue</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="ps-return-panel" style="display:none;" class="panel">
+      <div class="section-header" style="background:linear-gradient(135deg,#7c3500,var(--amber));">RETURN — CONSUMPTION CALCULATOR TRIGGER</div>
+      <div class="panel-body">
+        <p style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;">For 1st Batch returns, the system will launch the Consumption Calculator to record per-piece ink usage.</p>
+        <div class="scale-panel" style="max-width:280px;">
+          <div class="scale-panel-title">Measuring Returned Weight</div>
+          <div class="scale-field"><div class="scale-field-label">Recipe Code (scan)</div><div class="scale-field-value">BLIDL10K834-1</div></div>
+          <div class="scale-weight-display"><div class="scale-weight-label">RETURNED WEIGHT (g)</div><span class="scale-weight-value">102.5</span></div>
+          <button class="btn btn-amber btn-full" onclick="showScreen('consumption-calc')">→ Consumption Calculator</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     SCREEN: CONSUMPTION CALCULATOR
+══════════════════════════════════════════════════ -->
+<div id="screen-consumption-calc" class="screen">
+  <div class="topbar">
+    <div class="topbar-logo">COLOR MASTER <span>JJM PRINTING</span></div>
+    <div class="topbar-right">
+      <button class="alert-btn visible" onclick="openModal('alertModal')"><span class="alert-dot"></span> 2 REJECTED</button>
+      <button class="btn btn-outline" style="padding:5px 12px;font-size:12px;" onclick="showScreen('dashboard')">⌂ Dashboard</button>
+    </div>
+  </div>
+  <div class="content" style="max-width:700px;">
+    <div class="nav-row">
+      <button class="btn btn-outline" onclick="showScreen('printing-substore')">← Back</button>
+      <h2>CONSUMPTION CALCULATOR</h2>
+      <span class="breadcrumb">Sub-Store → <span>Consumption Calculator</span></span>
+    </div>
+
+    <div class="panel">
+      <div class="section-header">RECIPE RETURN DATA</div>
+      <div class="panel-body">
+        <div class="form-grid">
+          <div class="form-group"><label>Recipe Code</label><input class="form-control" value="BLIDL10K834-1" readonly style="opacity:0.7;font-family:'DM Mono',monospace;"></div>
+          <div class="form-group"><label>Suffix</label><input class="form-control" value="OO1" readonly style="opacity:0.7;font-family:'DM Mono',monospace;"></div>
+          <div class="form-group"><label>Issued Weight (g)</label><input class="form-control" value="4998.2" readonly id="cc-issued" style="opacity:0.7;font-family:'DM Mono',monospace;"></div>
+          <div class="form-group"><label>Returned Weight (g) — from Scale</label><input class="form-control" value="102.5" readonly id="cc-returned" style="opacity:0.7;font-family:'DM Mono',monospace;"></div>
+          <div class="form-group"><label>Printed Pieces *</label><input class="form-control" type="number" id="cc-pieces" placeholder="Enter number of pieces" oninput="calcConsumption()"></div>
+        </div>
+
+        <div class="calc-display" id="calc-display">
+          <div class="calc-formula">(Issued − Returned) ÷ Pieces</div>
+          <div class="calc-formula">(4998.2 − 102.5) ÷ <span id="calc-pieces-display">?</span></div>
+          <div>
+            <span class="calc-result" id="calc-result">—</span>
+            <span class="calc-unit" id="calc-unit"></span>
+          </div>
+        </div>
+
+        <div id="calc-result-table" style="display:none;">
+          <div class="section-header" style="border-radius:6px 6px 0 0;margin-bottom:0;">PER PIECE CONSUMPTION RECORD</div>
+          <table class="data-table">
+            <thead><tr><th>Design</th><th>Style</th><th>Recipe Code</th><th>Suffix</th><th>Per Pcs Consumption (g)</th><th>Date</th></tr></thead>
+            <tbody>
+              <tr>
+                <td>DINO GREEN BASE</td><td>TES111</td>
+                <td class="mono text-blue">BLIDL10K834-1</td><td class="mono">OO1</td>
+                <td class="mono text-accent" id="calc-table-result">—</td>
+                <td>02-04-2026</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;margin-top:16px;">
+          <button class="btn btn-outline" onclick="showScreen('printing-substore')">← Back</button>
+          <button class="btn btn-success" onclick="saveConsumption()" id="save-consumption-btn" disabled>✓ Per Piece Consumption</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     SCREEN: DYC ISSUE CONTROL
+══════════════════════════════════════════════════ -->
+<div id="screen-dyc-control" class="screen">
+  <div class="topbar">
+    <div class="topbar-logo">COLOR MASTER <span>JJM PRINTING</span></div>
+    <div class="topbar-right">
+      <button class="alert-btn visible" onclick="openModal('alertModal')"><span class="alert-dot"></span> 2 REJECTED</button>
+      <button class="btn btn-outline" style="padding:5px 12px;font-size:12px;" onclick="showScreen('dashboard')">⌂ Dashboard</button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="nav-row">
+      <button class="btn btn-outline" onclick="showScreen('dashboard')">← Back</button>
+      <h2>DYC ISSUE CONTROL</h2>
+      <span class="breadcrumb">Dashboard → <span>DYC Issue Control</span></span>
+    </div>
+
+    <div class="dyc-grid">
+      <div class="panel">
+        <div class="section-header">CONTROL LIST</div>
+        <table class="data-table">
+          <thead><tr><th>Date</th><th>Item Type</th><th>Item Code</th><th>Buyer</th><th>Color</th><th>Design</th></tr></thead>
+          <tbody>
+            <tr onclick="loadDYCRecord(this)" class="selected">
+              <td>05.25.2022</td><td class="badge badge-entered" style="display:inline-block;margin:2px 0;">DYC</td><td class="mono">OPA010</td><td>TESCO</td><td>Red</td><td>TESA-JC123</td>
+            </tr>
+            <tr onclick="loadDYCRecord(this)">
+              <td>05.25.2022</td><td class="badge badge-entered" style="display:inline-block;margin:2px 0;">DYC</td><td class="mono">OPA011</td><td>LIDL</td><td>Brown</td><td>DINO-123</td>
+            </tr>
+            <tr onclick="loadDYCRecord(this)">
+              <td>06.01.2022</td><td class="badge badge-entered" style="display:inline-block;margin:2px 0;">DYC</td><td class="mono">OPA012</td><td>TESCO</td><td>Yellow</td><td>ALL</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="action-bar">
+          <button class="btn btn-primary" onclick="newDYCControl()">+ New</button>
+          <button class="btn btn-outline">Save</button>
+          <button class="btn btn-danger">Delete</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="section-header">CONTROL DETAIL</div>
+        <div class="panel-body">
+          <div class="form-grid">
+            <div class="form-group"><label>Company Code</label><input class="form-control" value="100" readonly style="opacity:0.7;"></div>
+            <div class="form-group"><label>Date</label><input class="form-control" type="date" value="2022-05-25"></div>
+            <div class="form-group"><label>Item Type</label><input class="form-control" value="DYC" readonly style="opacity:0.7;"></div>
+          </div>
+          <div style="background:var(--navy3);border-radius:6px;padding:12px;margin:10px 0;">
+            <div style="font-size:10px;color:var(--text-muted);letter-spacing:1px;margin-bottom:8px;">FULL ITEM</div>
+            <div class="form-grid">
+              <div class="form-group"><label>Group</label><input class="form-control" value="CHEM"></div>
+              <div class="form-group"><label>Dye Class / Type</label><input class="form-control" value="BASC"></div>
+              <div class="form-group"><label>Sequence Number</label><input class="form-control" value="OPA010"></div>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group"><label>Buyer / Customer</label><select class="form-control"><option>TESCO</option><option>LIDL</option><option>GARAN</option></select></div>
+            <div class="form-group"><label>Color</label><input class="form-control" value="Red"></div>
+            <div class="form-group"><label>Design</label><input class="form-control" value="TESA-JC123"></div>
+            <div class="form-group"><label>Project</label><input class="form-control" value="JJP-2024"></div>
+            <div class="form-group"><label>Production Order</label><input class="form-control" placeholder="PO Code"></div>
+            <div class="form-group"><label>Cost Center</label><input class="form-control" placeholder="Cost Center"></div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+            <button class="btn btn-outline">Cancel</button>
+            <button class="btn btn-primary">Save Control</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     SCREEN: DYC BARCODE GENERATOR
+══════════════════════════════════════════════════ -->
+<div id="screen-dyc-barcode" class="screen">
+  <div class="topbar">
+    <div class="topbar-logo">COLOR MASTER <span>JJM PRINTING</span></div>
+    <div class="topbar-right">
+      <button class="alert-btn visible" onclick="openModal('alertModal')"><span class="alert-dot"></span> 2 REJECTED</button>
+      <button class="btn btn-outline" style="padding:5px 12px;font-size:12px;" onclick="showScreen('dashboard')">⌂ Dashboard</button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="nav-row">
+      <button class="btn btn-outline" onclick="showScreen('dashboard')">← Back</button>
+      <h2>DYC CONTAINER BARCODE GENERATOR</h2>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 380px;gap:16px;">
+      <div class="panel">
+        <div class="section-header">CONTAINER SELECTION</div>
+        <div class="panel-body">
+          <div class="form-grid" style="margin-bottom:16px;">
+            <div class="form-group"><label>Company</label><input class="form-control" value="100" readonly style="opacity:0.7;"></div>
+            <div class="form-group"><label>Division</label><input class="form-control" value="100" readonly style="opacity:0.7;"></div>
+            <div class="form-group"><label>MRN</label><input class="form-control" value="0" placeholder="Lookup..."></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div>
+              <div style="font-size:11px;color:var(--text-secondary);font-weight:600;margin-bottom:8px;letter-spacing:1px;">AVAILABLE</div>
+              <div style="background:var(--navy);border:1px solid var(--border);border-radius:6px;padding:6px;min-height:120px;">
+                <div onclick="moveToSelected(this)" style="padding:6px 8px;cursor:pointer;border-radius:4px;font-size:12px;transition:background 0.15s;" onmouseover="this.style.background='rgba(45,156,255,0.1)'" onmouseout="this.style.background='transparent'">HT10213 — ABC (50kg)</div>
+                <div onclick="moveToSelected(this)" style="padding:6px 8px;cursor:pointer;border-radius:4px;font-size:12px;transition:background 0.15s;" onmouseover="this.style.background='rgba(45,156,255,0.1)'" onmouseout="this.style.background='transparent'">HT10214 — RED-OPA (25kg)</div>
+                <div onclick="moveToSelected(this)" style="padding:6px 8px;cursor:pointer;border-radius:4px;font-size:12px;transition:background 0.15s;" onmouseover="this.style.background='rgba(45,156,255,0.1)'" onmouseout="this.style.background='transparent'">HT10215 — BUFF-YLW (10kg)</div>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:11px;color:var(--text-secondary);font-weight:600;margin-bottom:8px;letter-spacing:1px;">SELECTED</div>
+              <div id="selected-containers" style="background:var(--navy);border:1px solid var(--border-bright);border-radius:6px;padding:6px;min-height:120px;"></div>
+            </div>
+          </div>
+          <div style="text-align:right;margin-top:12px;">
+            <button class="btn btn-primary" onclick="generateDYCSticker()">Generate Sticker →</button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="panel">
+          <div class="section-header">STICKER PREVIEW (7.5cm × 4.5cm)</div>
+          <div class="panel-body">
+            <div class="sticker-preview" id="dyc-sticker">
+              <div class="sticker-row">
+                <div class="sticker-field"><div class="sticker-field-label">Color Code</div><div class="sticker-field-value">HT10213</div></div>
+                <div class="sticker-field"><div class="sticker-field-label">Color Name</div><div class="sticker-field-value">ABC</div></div>
+              </div>
+              <div class="sticker-row">
+                <div class="sticker-field"><div class="sticker-field-label">In House Date</div><div class="sticker-field-value">12-12-2024</div></div>
+                <div class="sticker-field"><div class="sticker-field-label">Expiry Date</div><div class="sticker-field-value">26-12-2026</div></div>
+              </div>
+              <div class="sticker-row">
+                <div class="sticker-field"><div class="sticker-field-label">LOT</div><div class="sticker-field-value">1725315</div></div>
+                <div class="sticker-field"><div class="sticker-field-label">Container Element</div><div class="sticker-field-value">ABCD123456</div></div>
+                <div class="sticker-field"><div class="sticker-field-label">PO Number</div><div class="sticker-field-value">24BUF101</div></div>
+                <div class="sticker-field"><div class="sticker-field-label">QTY</div><div class="sticker-field-value">50 kg</div></div>
+              </div>
+              <div class="sticker-barcode">||| || | ||||| || HT10213-ABCD123456 |||| ||| | ||</div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:12px;">
+              <button class="btn btn-outline btn-full" onclick="openBarcodeModal()">🖨 Print</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════ STATE ═══════════════
+let currentMode = 'sample'; // 'sample' | 'submit' | 'bulk'
+let recipeLines = [];
+let bulkLines = [];
+let currentWeight = 0;
+let bulkCurrentWeight = 0;
+let scaleWeight = 0;
+let bulkScaleWeight = 0;
+let scannedDYC = null;
+let bulkScannedDYC = null;
+let selectedDesign = null;
+const MAX_SAMPLE = 500;
+const MAX_BULK = 5000;
+
+// Mock data
+const mockDesigns = [
+  { date:'2024.11.05', no:'TESA-JC123', style:'TES111', name:'SUNFLOWER', buyer:'TESCO', ink:'Water Base Ink', status:'Submitted', user:'SAMAL' },
+  { date:'2024.11.05', no:'IBF243202', style:'ssss-xyz-01', name:'MAKE SOME NOISE', buyer:'TESCO', ink:'Plastisol', status:'Suspended', user:'SAMAL' },
+  { date:'2024.11.05', no:'GARB-TEST', style:'pol-89', name:'HAPPY ME', buyer:'GARAN', ink:'Rubber Ink', status:'Approved', user:'DNIMAL' },
+  { date:'2024.11.06', no:'JJE01GAR', style:'fgh-lk-09', name:'DINOO', buyer:'GARAN', ink:'Water Base Ink', status:'Entered', user:'SAMAL' },
+  { date:'2024.11.07', no:'DINO-456', style:'TES123A', name:'ALWAYS SUNNY', buyer:'TESCO', ink:'Silicone', status:'Entered', user:'NUWAN' },
+  { date:'2024.11.08', no:'FLOWER-001', style:'AJC-123', name:'FLOWER', buyer:'LIDL', ink:'Discharge', status:'Submitted', user:'LAHIRU' },
+];
+
+const mockRecipes = [
+  { style:'TES111', proj:'JJP-2024', design:'TESA-JC123', code:'SLIDL10K834-1', suffix:'OO1', sb:'S', adj:'—', user:'SAMAL', status:'Approved' },
+  { style:'TES111', proj:'JJP-2024', design:'TESA-JC123', code:'BLIDL10K834-1', suffix:'OO1', sb:'B', adj:'—', user:'SAMAL', status:'Approved' },
+  { style:'TES111', proj:'JJP-2024', design:'TESA-JC123', code:'BLIDL10K834-2', suffix:'OO1', sb:'B', adj:'—', user:'SAMAL', status:'Rejected' },
+  { style:'TES111', proj:'JJP-2024', design:'TESA-JC123', code:'BLIDL10K834-2', suffix:'OO2', sb:'B', adj:'Adjusted', user:'SAMAL', status:'Entered' },
+  { style:'ssss-xyz-01', proj:'JJP-2024', design:'IBF243202', code:'STESCO-123-1', suffix:'OO1', sb:'S', adj:'—', user:'NUWAN', status:'Suspended' },
+  { style:'ssss-xyz-01', proj:'JJP-2024', design:'IBF243202', code:'STESCO-123-2', suffix:'OO1', sb:'S', adj:'—', user:'NUWAN', status:'Entered' },
+];
+
+const mockDYC = {
+  'HT10213': { code:'HT10213', name:'ABC Red', avail:'284.5g', project:'JJP-2024' },
+  'HT10214': { code:'HT10214', name:'Fuzzy Wuzzy Brown', avail:'512.0g', project:'JJP-2024' },
+  'HT10215': { code:'HT10215', name:'Buff Yellow', avail:'198.3g', project:'JJP-2024' },
+  'OPA010':  { code:'OPA010', name:'Iron Atmosphere', avail:'1200.0g', project:'JJP-2024' },
+  'OPA011':  { code:'OPA011', name:'Iceberg Green', avail:'650.0g', project:'JJP-2024' },
+  'BLOCKED': null, // simulates unapproved DYC
+};
+
+// ═══════════════ NAVIGATION ═══════════════
+function showScreen(name, mode) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const screen = document.getElementById('screen-' + name);
+  if (screen) {
+    screen.classList.add('active');
+    screen.scrollTop = 0;
+    window.scrollTo(0,0);
+  }
+  if (name === 'design-selector') {
+    currentMode = mode || 'sample';
+    const titleMap = { sample:'SAMPLE MIXING — DESIGN SELECTOR', submit:'SAMPLE SUBMISSION — DESIGN SELECTOR', bulk:'BULK MIXING — DESIGN SELECTOR' };
+    const crumbMap = { sample:'Sample Mixing', submit:'Sample Submission', bulk:'Bulk Mixing' };
+    document.getElementById('selector-title').textContent = titleMap[currentMode] || 'DESIGN SELECTOR';
+    document.getElementById('selector-crumb').textContent = crumbMap[currentMode] || '';
+    populateDesignList();
+  }
+  if (name === 'recipe-book') populateRecipeBook();
+  if (name === 'bulk-recipe-creator') {
+    const bulkMode = mode || 'mix';
+    document.getElementById('bulk-creator-title').textContent = bulkMode === 'adjust' ? 'BULK RECIPE — ADJUST' : 'BULK RECIPE CREATOR — FRESH MIX';
+  }
+  if (name === 'login') { currentMode = 'sample'; recipeLines = []; currentWeight = 0; }
+}
+
+// ═══════════════ LOGIN ═══════════════
+function doLogin() {
+  const user = document.getElementById('login-user').value;
+  const role = document.getElementById('login-role').value;
+  if (!user) { showToast('Please enter username', 'error'); return; }
+  document.getElementById('topbar-user').textContent = user + ' (' + role + ')';
+  showScreen('dashboard');
+}
+
+// ═══════════════ DESIGN SELECTOR ═══════════════
+function populateDesignList() {
+  const tbody = document.getElementById('design-list-body');
+  tbody.innerHTML = mockDesigns.map((d,i) => `
+    <tr onclick="selectDesign(${i})">
+      <td>${d.date}</td>
+      <td class="mono text-blue">${d.no}</td>
+      <td>${d.style}</td>
+      <td>${d.name}</td>
+      <td>${d.buyer}</td>
+      <td><span class="badge badge-entered">${d.ink}</span></td>
+      <td><span class="badge badge-${d.status.toLowerCase()}">${d.status}</span></td>
+      <td>${d.user}</td>
+    </tr>`).join('');
+}
+
+function filterDesigns() {
+  const q = document.getElementById('f-design-no').value.toLowerCase();
+  const b = document.getElementById('f-buyer').value.toLowerCase();
+  const filtered = mockDesigns.filter(d =>
+    (!q || d.no.toLowerCase().includes(q)) &&
+    (!b || d.buyer.toLowerCase().includes(b))
+  );
+  const tbody = document.getElementById('design-list-body');
+  tbody.innerHTML = filtered.map((d,i) => `
+    <tr onclick="selectDesign(${mockDesigns.indexOf(d)})">
+      <td>${d.date}</td><td class="mono text-blue">${d.no}</td><td>${d.style}</td>
+      <td>${d.name}</td><td>${d.buyer}</td>
+      <td><span class="badge badge-entered">${d.ink}</span></td>
+      <td><span class="badge badge-${d.status.toLowerCase()}">${d.status}</span></td>
+      <td>${d.user}</td>
+    </tr>`).join('');
+}
+
+function selectDesign(i) {
+  selectedDesign = mockDesigns[i];
+  document.querySelectorAll('#design-list-body tr').forEach((r,j) => r.classList.toggle('selected', j===i));
+  setTimeout(() => {
+    if (currentMode === 'submit') {
+      showScreen('sample-submission');
+    } else {
+      // Update recipe header with selected design
+      document.getElementById('rh-design-no').textContent = selectedDesign.no;
+      document.getElementById('rh-design-name').textContent = selectedDesign.name;
+      document.getElementById('rh-buyer').textContent = selectedDesign.buyer;
+      document.getElementById('rh-style').textContent = selectedDesign.style;
+      document.getElementById('rh-f-buyer').value = selectedDesign.buyer;
+      showScreen('recipe-header');
+    }
+  }, 150);
+}
+
+function scanDesign() {
+  const val = document.getElementById('scan-input').value.trim().toUpperCase();
+  if (!val) { showToast('Please enter a Design Code', 'error'); return; }
+  const found = mockDesigns.find(d => d.no.toUpperCase() === val);
+  if (!found) { showToast('Design not found: ' + val, 'error'); return; }
+  selectedDesign = found;
+  showToast('Design loaded: ' + found.name, 'success');
+  setTimeout(() => {
+    if (currentMode === 'submit') showScreen('sample-submission');
+    else showScreen('recipe-header');
+  }, 600);
+}
+
+function setTab(btn, tabId) {
+  document.querySelectorAll('.selector-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('scan-tab').style.display = tabId === 'scan-tab' ? 'block' : 'none';
+  document.getElementById('list-tab').style.display = tabId === 'list-tab' ? 'block' : 'none';
+}
+
+// ═══════════════ RECIPE HEADER ═══════════════
+function proceedToMixing() {
+  const color = document.getElementById('rh-color').value;
+  const pantone = document.getElementById('rh-pantone').value;
+  if (!color || !pantone) { showToast('Please select Color and Pantone Code', 'error'); return; }
+  // Reset mixing state
+  recipeLines = [];
+  currentWeight = 0;
+  scaleWeight = 0;
+  scannedDYC = null;
+  updateWeightDisplay();
+  updateRecipeGrid();
+  document.getElementById('final-recipe-section').style.display = 'none';
+  document.getElementById('scale-color-code').textContent = '—';
+  document.getElementById('scale-color-name').textContent = '—';
+  document.getElementById('scale-avail-weight').textContent = '—';
+  document.getElementById('scale-weight-val').textContent = '0.0';
+  document.getElementById('add-color-btn').disabled = true;
+  document.getElementById('cancel-entry-btn').disabled = true;
+  showScreen('recipe-maker');
+}
+
+// ═══════════════ RECIPE MAKER ═══════════════
+function scanDYC() {
+  const barcode = document.getElementById('dyc-barcode-input').value.trim().toUpperCase();
+  if (!barcode) { showToast('Scan or enter DYC barcode', 'error'); return; }
+  if (barcode === 'BLOCKED') {
+    showToast('DYC is not approved for this Buyer', 'error');
+    return;
+  }
+  const dyc = mockDYC[barcode];
+  if (!dyc) { showToast('DYC not found: ' + barcode, 'error'); return; }
+  scannedDYC = dyc;
+  document.getElementById('scale-color-code').textContent = dyc.code;
+  document.getElementById('scale-color-name').textContent = dyc.name;
+  document.getElementById('scale-avail-weight').textContent = dyc.avail;
+  document.getElementById('scale-weight-val').textContent = '0.0';
+  scaleWeight = 0;
+  document.getElementById('add-color-btn').disabled = true;
+  showToast(dyc.name + ' loaded — place on scale', 'success');
+}
+
+function simulateScale(delta) {
+  if (!scannedDYC) { showToast('Scan a DYC barcode first', 'error'); return; }
+  scaleWeight = Math.max(0, Math.round((scaleWeight + delta) * 10) / 10);
+  document.getElementById('scale-weight-val').textContent = scaleWeight.toFixed(1);
+  document.getElementById('add-color-btn').disabled = scaleWeight <= 0;
+}
+
+function addColorToRecipe() {
+  if (!scannedDYC || scaleWeight <= 0) return;
+  const isDiluted = document.getElementById('diluted-check').checked;
+  const effectiveWeight = isDiluted ? Math.round(scaleWeight * 0.1 * 10) / 10 : scaleWeight;
+  const availNum = parseFloat(scannedDYC.avail);
+  if (effectiveWeight > availNum) { showToast('Stock not available — reduce weight', 'error'); return; }
+  const newTotal = currentWeight + effectiveWeight;
+  if (newTotal > MAX_SAMPLE + 5) { showToast('Error: Total Weight cannot exceed 500g', 'error'); return; }
+  currentWeight = Math.round(newTotal * 10) / 10;
+  recipeLines.push({ code: scannedDYC.code, name: scannedDYC.name, weight: effectiveWeight, diluted: isDiluted });
+  updateWeightDisplay();
+  updateRecipeGrid();
+  document.getElementById('cancel-entry-btn').disabled = false;
+  // Reset
+  document.getElementById('dyc-barcode-input').value = '';
+  document.getElementById('scale-color-code').textContent = '—';
+  document.getElementById('scale-color-name').textContent = '—';
+  document.getElementById('scale-avail-weight').textContent = '—';
+  document.getElementById('scale-weight-val').textContent = '0.0';
+  document.getElementById('diluted-check').checked = false;
+  document.getElementById('add-color-btn').disabled = true;
+  scannedDYC = null; scaleWeight = 0;
+  showToast('Color added to recipe', 'success');
+}
+
+function cancelLastEntry() {
+  if (!recipeLines.length) return;
+  const removed = recipeLines.pop();
+  currentWeight = Math.max(0, Math.round((currentWeight - removed.weight) * 10) / 10);
+  updateWeightDisplay();
+  updateRecipeGrid();
+  if (!recipeLines.length) document.getElementById('cancel-entry-btn').disabled = true;
+  showToast('Last entry cancelled', 'success');
+}
+
+function updateWeightDisplay() {
+  const pct = Math.min((currentWeight / MAX_SAMPLE) * 100, 100);
+  document.getElementById('total-weight-display').textContent = currentWeight.toFixed(1);
+  const bar = document.getElementById('weight-progress-bar');
+  bar.style.width = pct + '%';
+  bar.className = 'weight-progress-fill' + (pct > 95 ? ' danger' : pct > 80 ? ' warn' : '');
+}
+
+function updateRecipeGrid() {
+  const tbody = document.getElementById('recipe-lines-body');
+  if (!recipeLines.length) {
+    tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted" style="padding:24px;font-size:13px;">No colors added yet. Scan a DYC barcode to begin.</td></tr>';
+    return;
+  }
+  let running = 0;
+  tbody.innerHTML = recipeLines.map((r, i) => {
+    running += r.weight;
+    const pct = ((r.weight / running) * 100).toFixed(2);
+    return `<tr class="${i%2===0 ? 'row-pink' : 'row-lavender'}">
+      <td>${i+1}</td>
+      <td class="mono text-accent">${r.code}</td>
+      <td>${r.name}${r.diluted ? ' <span class="badge badge-entered" style="font-size:9px;">Diluted</span>':''}</td>
+      <td class="mono">${r.weight.toFixed(1)}</td>
+      <td class="mono">${pct}%</td>
+      <td></td>
+    </tr>`;
+  }).join('');
+}
+
+function submitRecipe() {
+  if (!recipeLines.length) { showToast('Add at least one color before submitting', 'error'); return; }
+  // Build final recipe (consolidated by color)
+  const consolidated = {};
+  recipeLines.forEach(r => {
+    if (!consolidated[r.code]) consolidated[r.code] = { ...r, totalW: 0 };
+    consolidated[r.code].totalW += r.weight;
+  });
+  const finalLines = Object.values(consolidated);
+  const total = finalLines.reduce((s, r) => s + r.totalW, 0);
+  const tbody = document.getElementById('final-recipe-body');
+  tbody.innerHTML = finalLines.map((r,i) => `
+    <tr class="${i%2===0 ? 'row-pink' : 'row-lavender'}">
+      <td>${i+1}</td>
+      <td class="mono text-accent">${r.code}</td>
+      <td>${r.name}</td>
+      <td class="mono">${r.totalW.toFixed(1)}</td>
+      <td class="mono">${((r.totalW/total)*100).toFixed(2)}%</td>
+    </tr>`).join('');
+  document.getElementById('final-total-weight').textContent = total.toFixed(1);
+  document.getElementById('final-recipe-section').style.display = 'block';
+  document.getElementById('final-recipe-section').scrollIntoView({ behavior: 'smooth' });
+}
+
+function saveRecipe() {
+  showToast('Recipe saved! Code: STESCO-123-1 / OO1 — Status: Entered', 'success');
+  mockRecipes.unshift({ style:'TES111', proj:'JJP-2024', design: selectedDesign?.no || 'TESA-JC123', code:'STESCO-NEW-1', suffix:'OO1', sb:'S', adj:'—', user:'SAMAL', status:'Entered' });
+}
+
+function modifyRecipe() {
+  document.getElementById('final-recipe-section').style.display = 'none';
+}
+
+// ═══════════════ RECIPE BOOK ═══════════════
+function populateRecipeBook(filter) {
+  let data = [...mockRecipes];
+  if (filter === 'S') data = data.filter(r => r.sb === 'S');
+  if (filter === 'B') data = data.filter(r => r.sb === 'B');
+  const tbody = document.getElementById('rb-body');
+  tbody.innerHTML = data.map(r => `
+    <tr onclick="selectRBRow(this)" data-code="${r.code}">
+      <td>${r.style}</td><td>${r.proj}</td><td class="mono text-blue">${r.design}</td>
+      <td class="mono text-accent">${r.code}</td><td class="mono">${r.suffix}</td>
+      <td><span class="badge badge-${r.sb}">${r.sb}</span></td>
+      <td>${r.adj}</td><td>${r.user}</td>
+      <td><span class="badge badge-${r.status.toLowerCase()}">${r.status}</span></td>
+      <td>
+        <button class="btn btn-outline" style="padding:3px 8px;font-size:11px;" onclick="openBarcodeModal(event,'${r.code}','${r.sb}')">🏷</button>
+        ${r.status === 'Entered' ? `<button class="btn btn-success" style="padding:3px 8px;font-size:11px;margin-left:4px;" onclick="approveRecipe(event,'${r.code}')">✓</button>` : ''}
+      </td>
+    </tr>`).join('');
+}
+
+function filterRB(f) { populateRecipeBook(f === 'all' ? undefined : f); }
+function searchRecipeBook() { populateRecipeBook(); }
+
+function selectRBRow(row) {
+  document.querySelectorAll('#rb-body tr').forEach(r => r.classList.remove('selected'));
+  row.classList.add('selected');
+  document.getElementById('rb-print-btn').disabled = false;
+  document.getElementById('rb-modify-btn').disabled = false;
+  document.getElementById('rb-delete-btn').disabled = false;
+}
+
+function approveRecipe(evt, code) {
+  evt.stopPropagation();
+  const rec = mockRecipes.find(r => r.code === code);
+  if (rec) { rec.status = 'Approved'; populateRecipeBook(); showToast('Recipe approved: ' + code, 'success'); }
+}
+
+// ═══════════════ SAMPLE SUBMISSION ═══════════════
+function submitSample() {
+  showToast('Design submitted! Email sent to TESCO merchants. Status: Submitted', 'success');
+  setTimeout(() => showScreen('dashboard'), 1500);
+}
+
+// ═══════════════ BULK MIXING ═══════════════
+function toggleBatchFields() {
+  const batch = document.getElementById('bulk-batch').value;
+  const isNext = batch === 'Next Batch';
+  document.getElementById('prod-order-group').style.display = isNext ? 'block' : 'none';
+  document.getElementById('pieces-group').style.display = isNext ? 'block' : 'none';
+  document.getElementById('ink-cons-group').style.display = isNext ? 'block' : 'none';
+}
+
+function proceedBulkMixing() {
+  const qty = parseFloat(document.getElementById('bulk-qty').value);
+  if (!qty || qty <= 0 || qty > 5000) { showToast('Qty must be between 1–5000g', 'error'); return; }
+  bulkLines = []; bulkCurrentWeight = 0; bulkScaleWeight = 0;
+  updateBulkWeightDisplay();
+  document.getElementById('bulk-recipe-lines').innerHTML = '<tr><td colspan="5" class="text-center text-muted" style="padding:24px;font-size:13px;">Scan DYC barcode to begin bulk mixing.</td></tr>';
+  showToast('Recipe Creator confirmed. Begin mixing.', 'success');
+}
+
+function scanBulkDYC() {
+  const barcode = document.getElementById('bulk-dyc-barcode').value.trim().toUpperCase();
+  if (!barcode) { showToast('Enter DYC barcode', 'error'); return; }
+  const dyc = mockDYC[barcode];
+  if (!dyc) { showToast('DYC not found', 'error'); return; }
+  bulkScannedDYC = dyc;
+  document.getElementById('bulk-color-code').textContent = dyc.code;
+  document.getElementById('bulk-color-name').textContent = dyc.name;
+  document.getElementById('bulk-avail').textContent = dyc.avail + ' (Project)';
+  bulkScaleWeight = 0;
+  document.getElementById('bulk-weight-val').textContent = '0.0';
+  document.getElementById('bulk-add-btn').disabled = true;
+  showToast(dyc.name + ' loaded', 'success');
+}
+
+function adjustBulkScale(delta) {
+  if (!bulkScannedDYC) { showToast('Scan DYC first', 'error'); return; }
+  bulkScaleWeight = Math.max(0, bulkScaleWeight + delta);
+  document.getElementById('bulk-weight-val').textContent = bulkScaleWeight.toFixed(1);
+  document.getElementById('bulk-add-btn').disabled = bulkScaleWeight <= 0;
+}
+
+function addBulkColor() {
+  if (!bulkScannedDYC || bulkScaleWeight <= 0) return;
+  const isDiluted = document.getElementById('bulk-diluted').checked;
+  const eff = isDiluted ? Math.round(bulkScaleWeight * 0.1 * 10) / 10 : bulkScaleWeight;
+  const maxQty = parseFloat(document.getElementById('bulk-qty').value) * 1.05;
+  if (bulkCurrentWeight + eff > maxQty) { showToast('Error: Total Weight exceeds the allowable limit (+5% tolerance).', 'error'); return; }
+  bulkCurrentWeight = Math.round((bulkCurrentWeight + eff) * 10) / 10;
+  bulkLines.push({ code: bulkScannedDYC.code, name: bulkScannedDYC.name, weight: eff });
+  updateBulkWeightDisplay();
+  const tbody = document.getElementById('bulk-recipe-lines');
+  let running = 0;
+  tbody.innerHTML = bulkLines.map((r,i) => {
+    running += r.weight;
+    return `<tr class="${i%2===0 ? 'row-lavender' : 'row-pink'}">
+      <td>${i+1}</td><td class="mono text-accent">${r.code}</td><td>${r.name}</td>
+      <td class="mono">${r.weight.toFixed(1)}</td><td class="mono">${((r.weight/running)*100).toFixed(2)}%</td>
+    </tr>`;
+  }).join('');
+  document.getElementById('bulk-dyc-barcode').value = '';
+  document.getElementById('bulk-color-code').textContent = '—';
+  document.getElementById('bulk-color-name').textContent = '—';
+  document.getElementById('bulk-avail').textContent = '—';
+  document.getElementById('bulk-weight-val').textContent = '0.0';
+  bulkScannedDYC = null; bulkScaleWeight = 0;
+  document.getElementById('bulk-add-btn').disabled = true;
+}
+
+function updateBulkWeightDisplay() {
+  const maxQty = parseFloat(document.getElementById('bulk-qty')?.value || 5000);
+  const pct = Math.min((bulkCurrentWeight / maxQty) * 100, 100);
+  document.getElementById('bulk-total-display').textContent = bulkCurrentWeight.toFixed(1);
+  const bar = document.getElementById('bulk-weight-bar');
+  if (bar) { bar.style.width = pct + '%'; bar.className = 'weight-progress-fill' + (pct > 100 ? ' danger' : pct > 90 ? ' warn' : ''); }
+}
+
+function submitBulkRecipe() {
+  if (!bulkLines.length) { showToast('Add at least one color', 'error'); return; }
+  showToast('Bulk recipe submitted! Awaiting Printing Manager approval.', 'success');
+}
+
+// ═══════════════ PRINTING SUB-STORE ═══════════════
+function showPSAction(type) {
+  document.getElementById('ps-issue-panel').style.display = type === 'issue' ? 'block' : 'none';
+  document.getElementById('ps-return-panel').style.display = type === 'return' ? 'block' : 'none';
+}
+
+function psLoadRecipe() {
+  const code = document.getElementById('ps-barcode').value.trim();
+  if (!code) { showToast('Scan recipe barcode', 'error'); return; }
+  document.getElementById('ps-recipe-info').style.display = 'grid';
+  showToast('Recipe loaded: ' + code, 'success');
+}
+
+function issueToProduction() {
+  showToast('Bulk mixture issued to production. Template 262 posted.', 'success');
+}
+
+// ═══════════════ CONSUMPTION CALCULATOR ═══════════════
+function calcConsumption() {
+  const pieces = parseFloat(document.getElementById('cc-pieces').value);
+  const issued = parseFloat(document.getElementById('cc-issued').value);
+  const returned = parseFloat(document.getElementById('cc-returned').value);
+  if (!pieces || pieces <= 0) {
+    document.getElementById('calc-result').textContent = '—';
+    document.getElementById('calc-unit').textContent = '';
+    document.getElementById('save-consumption-btn').disabled = true;
+    document.getElementById('calc-result-table').style.display = 'none';
+    return;
+  }
+  const consumed = issued - returned;
+  const ppc = Math.round((consumed / pieces) * 1000) / 1000;
+  document.getElementById('calc-pieces-display').textContent = pieces;
+  document.getElementById('calc-result').textContent = ppc.toFixed(3);
+  document.getElementById('calc-unit').textContent = 'g / piece';
+  document.getElementById('calc-table-result').textContent = ppc.toFixed(3) + ' g';
+  document.getElementById('calc-result-table').style.display = 'block';
+  document.getElementById('save-consumption-btn').disabled = false;
+}
+
+function saveConsumption() {
+  showToast('Per Piece Consumption saved and linked to Design!', 'success');
+  setTimeout(() => showScreen('dashboard'), 1200);
+}
+
+// ═══════════════ DYC CONTROLS ═══════════════
+function loadDYCRecord(row) {
+  document.querySelectorAll('#screen-dyc-control .data-table tbody tr').forEach(r => r.classList.remove('selected'));
+  row.classList.add('selected');
+}
+
+function newDYCControl() {
+  showToast('New DYC control form ready', 'success');
+}
+
+function generateDYCSticker() {
+  showToast('DYC container barcode sticker generated', 'success');
+}
+
+function moveToSelected(el) {
+  const container = document.getElementById('selected-containers');
+  const clone = el.cloneNode(true);
+  clone.style.background = 'rgba(45,156,255,0.1)';
+  clone.style.borderRadius = '4px';
+  clone.style.padding = '6px 8px';
+  clone.style.fontSize = '12px';
+  clone.style.marginBottom = '2px';
+  clone.onclick = () => clone.remove();
+  container.appendChild(clone);
+  el.style.opacity = '0.4';
+  el.onclick = null;
+}
+
+// ═══════════════ MODALS ═══════════════
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function openBarcodeModal(evt, code, sb) {
+  if (evt) evt.stopPropagation();
+  if (code) {
+    document.getElementById('stk-rc').textContent = code;
+    document.getElementById('stk-sb').textContent = sb || 'S';
+  }
+  openModal('barcodeModal');
+}
+
+function handleReject() {
+  closeModal('alertModal');
+  showScreen('recipe-maker');
+  showToast('Adjust the rejected recipe and resubmit', 'success');
+}
+
+// ═══════════════ TOAST ═══════════════
+let toastTimer;
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show toast-' + (type || 'success');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ═══════════════ INIT ═══════════════
+populateDesignList();
+</script>
+</body>
+</html>
